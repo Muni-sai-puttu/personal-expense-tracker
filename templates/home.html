@@ -16,6 +16,24 @@
   <header>
     <h1>Personal Expense Tracker</h1>
     <p>Track your expenses. Manage your budget. Spend wisely.</p>
+
+    <nav>
+      {% if user.is_authenticated %}
+
+      <span>Welcome, {{ user.username }}</span>
+
+      <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+      </form>
+
+      {% else %}
+
+      <a href="{% url 'login' %}">Login</a>
+      <a href="{% url 'signup' %}">Sign Up</a>
+
+      {% endif %}
+    </nav>
   </header>
 
   <main>

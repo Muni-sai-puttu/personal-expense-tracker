@@ -1,0 +1,80 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Sign Up | Personal Expense Tracker</title>
+
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+  <header>
+    <h1>Personal Expense Tracker</h1>
+    <p>Track your expenses. Manage your budget. Spend wisely.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Create an Account</h2>
+
+      <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div>
+          <label for="{{ form.username.id_for_label }}">
+            Username
+          </label>
+
+          {{ form.username }}
+          {{ form.username.errors }}
+        </div>
+
+        <div>
+          <label for="{{ form.password1.id_for_label }}">
+            Password
+          </label>
+
+          {{ form.password1 }}
+          {{ form.password1.errors }}
+        </div>
+
+        <div>
+          <label for="{{ form.password2.id_for_label }}">
+            Confirm Password
+          </label>
+
+          {{ form.password2 }}
+          {{ form.password2.errors }}
+        </div>
+
+        <button type="submit">Sign Up</button>
+      </form>
+
+      <p>
+        Already have an account?
+        <a href="{% url 'login' %}">Login</a>
+      </p>
+
+      <p>
+        <a href="{% url 'home' %}">Back to Home</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Personal Expense Tracker</p>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+
+</body>
+
+</html>

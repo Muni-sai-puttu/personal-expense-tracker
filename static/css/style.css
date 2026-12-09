@@ -84,3 +84,106 @@ footer {
     padding: 20px;
   }
 }
+
+/* Authentication navigation */
+
+header nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+header nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+header nav a:hover {
+  text-decoration: underline;
+}
+
+header nav button {
+  background-color: white;
+  color: var(--primary-color);
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+header nav button:hover {
+  background-color: #e2e8f0;
+}
+
+
+/* Authentication forms */
+
+main section form {
+  max-width: 400px;
+  margin: 20px 0;
+}
+
+main section form>div {
+  margin-bottom: 16px;
+}
+
+main section form label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.form-control:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 1px;
+}
+
+main section form button {
+  width: 100%;
+  padding: 12px;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+main section form button:hover {
+  background-color: #1d4ed8;
+}
+
+
+/* Authentication validation errors */
+
+.errorlist {
+  list-style: none;
+  color: #b91c1c;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+main section a {
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+main section a:hover {
+  text-decoration: underline;
+}
