@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Personal Expense Tracker{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">Welcome, {{ user.username }}. Know where your money goes.</p>
+  </div>
+
+  <form method="GET" class="period-form">
+    <div>
+      <label for="month">Month</label>
+      <input id="month" type="number" name="month" min="1" max="12" value="{{ month }}" required>
+    </div>
+
+    <div>
+      <label for="year">Year</label>
+      <input id="year" type="number" name="year" min="2000" max="2100" value="{{ year }}" required>
+    </div>
+
+    <button class="button" type="submit">View</button>
+  </form>
+</div>
+
+{% with budget=summary.budget_summary %}
+
+{% if budget.budget %}
+
+<section class="balance-card">
+
+  <p>Money left this month · {{ month }}/{{ year }}</p>
+
+  <div class="balance-value">
+    ₹{{ budget.remaining|floatformat:2 }}
+  </div>
+
+  <div class="balance-details">
+    <div>
+      <small>Total spent</small>
+      <strong>₹{{ summary.total_spent|floatformat:2 }}</strong>
+    </div>
+
+    <div>
+      <small>Monthly budget</small>
+      <strong>₹{{ budget.budget.amount|floatformat:2 }}</strong>
+    </div>
+
+    <div>
+      <small>Budget status</small>
+      <strong>{{ budget.status }}</strong>
+    </div>
+  </div>
+
+  <progress class="budget-meter" value="{{ budget.utilization|floatformat:'2u' }}" max="100"
+    aria-label="Monthly budget utilization">
+  </progress>
+
+  <p>{{ budget.utilization|floatformat:2 }}% of budget used</p>
+
+  <a class="button secondary small" href="{% url 'monthly_budget' %}?month={{ month }}&year={{ year }}">
+    Manage Monthly Budget
+  </a>
+
+</section>
+
+{% if budget.exceeded %}
+<div class="notice danger">
+  <strong>Warning: You have exceeded your monthly budget.</strong>
+</div>
+{% endif %}
+
+{% else %}
+
+<section class="balance-card">
+  <p>Total spent this month</p>
+
+  <div class="balance-value">
+    ₹{{ summary.total_spent|floatformat:2 }}
+  </div>
+
+  <p>No budget set for this month.</p>
+
+  <a class="button secondary" href="{% url 'monthly_budget' %}?month={{ month }}&year={{ year }}">
+    Set Monthly Budget
+  </a>
+</section>
+
+{% endif %}
+
+{% endwith %}
+
+<div class="grid-three">
+
+  <div class="card">
+    <p class="stat-label">Total expenses</p>
+    <div class="stat-value">{{ summary.total_expenses }}</div>
+    <small class="muted">Recorded transactions</small>
+  </div>
+
+  <div class="card">
+    <p class="stat-label">Money you can spend each day</p>
+
+    <div class="stat-value success">
+      {% if insights.is_current_month and summary.budget_summary.budget %}
+      ₹{{ insights.daily_allowance|floatformat:2 }}
+      {% else %}
+      —
+      {% endif %}
+    </div>
+
+    <small class="muted">For the remaining days</small>
+  </div>
+
+  <div class="card">
+    <p class="stat-label">Expected monthly spending</p>
+
+    <div class="stat-value">
+      {% if insights.is_current_month %}
+      ₹{{ insights.projected_spending|floatformat:2 }}
+      {% else %}
+      —
+      {% endif %}
+    </div>
+
+    <small class="muted">Based on your current spending pace</small>
+  </div>
+
+</div>
+
+{% if insights.is_current_month and summary.budget_summary.budget %}
+
+<div class="notice {% if insights.projected_excess > 0 %}warning{% else %}success{% endif %}">
+
+  <strong>{{ insights.pace_status }}</strong>
+
+  {% if insights.projected_excess > 0 %}
+  <p>You may exceed your budget by
+    ₹{{ insights.projected_excess|floatformat:2 }}.</p>
+  {% else %}
+  <p>Your projected spending is within your budget.</p>
+  {% endif %}
+
+  <a class="text-link" href="{% url 'spending_insights' %}?month={{ month }}&year={{ year }}">
+    View Spending Insights →
+  </a>
+
+</div>
+
+{% endif %}
+
+<section class="card section">
+
+  <div class="page-heading">
+    <div>
+      <h2>Recent expenses</h2>
+      <p class="muted">Your latest recorded transactions</p>
+    </div>
+
+    <a class="button" href="{% url 'add_expense' %}">
+      + Add Expense
+    </a>
+  </div>
+
+  {% if summary.recent_expenses %}
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Expense</th>
+          <th>Category</th>
+          <th>Date</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for expense in summary.recent_expenses %}
+        <tr>
+          <td>
+            <div class="category-item">
+              {% include 'includes/category_icon.html' with category=expense.category %}
+              {{ expense.title }}
+            </div>
+          </td>
+          <td>{{ expense.category }}</td>
+          <td>{{ expense.expense_date|date:"d M Y" }}</td>
+          <td class="amount">₹{{ expense.amount|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+
+  <div class="empty-state">No expenses yet.</div>
+
+  {% endif %}
+
+  <a class="text-link" href="{% url 'expense_list' %}?month={{ month }}&year={{ year }}">
+    View My Expenses →
+  </a>
+
+</section>
+
+<section class="card section">
+
+  <h2>Where your money goes</h2>
+
+  {% if summary.highest_categories %}
+  <p class="muted">
+    Most money spent on:
+    <strong>{{ summary.highest_categories|join:", " }}</strong>
+  </p>
+  {% else %}
+  <p class="muted">No spending yet.</p>
+  {% endif %}
+
+  {% for item in summary.category_totals %}
+
+  <div class="category-row">
+
+    {% include 'includes/category_icon.html' with category=item.category %}
+
+    <div class="category-details">
+      <strong>{{ item.category }}</strong>
+      <small>{{ item.count }} expenses</small>
+    </div>
+
+    <div class="category-amount">
+      <strong>₹{{ item.amount|floatformat:2 }}</strong>
+      <small>{{ item.percentage|floatformat:2 }}%</small>
+    </div>
+
+  </div>
+
+  {% endfor %}
+
+</section>
+
+{% endblock %}

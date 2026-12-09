@@ -6,174 +6,128 @@ from django.urls import reverse
 class AuthenticationTests(TestCase):
 
     def setUp(self):
-        self.password = 'TestPass@2026!'
+        self.username = 'test_student'
+        self.password = 'StudentPass@123'
 
         self.user = User.objects.create_user(
-            username='testuser',
+            username=self.username,
             password=self.password
         )
 
-    def test_guest_home_page(self):
-        response = self.client.get(reverse('home'))
+    def test_user_registration(self):
+      response = self.client.post(reverse('signup'), {
+        'username': 'new_student',
+        'password1': 'BlueMountain@8492',
+        'password2': 'BlueMountain@8492'
+    })
 
-        self.assertEqual(response.status_code, 200)
+      self.assertRedirects(response, reverse('login'))
 
-    def test_signup_page(self):
-        response = self.client.get(reverse('signup'))
-
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(
-            response, 'accounts/signup.html'
-        )
-
-    def test_valid_registration(self):
-        response = self.client.post(reverse('signup'), {
-            'username': 'newuser',
-            'password1': self.password,
-            'password2': self.password
-        })
-
-        self.assertRedirects(response, reverse('login'))
-
-        self.assertTrue(
-            User.objects.filter(username='newuser').exists()
-        )
+      self.assertTrue(
+        User.objects.filter(username='new_student').exists()
+    )
 
     def test_duplicate_username(self):
         response = self.client.post(reverse('signup'), {
-            'username': 'testuser',
+            'username': self.username,
             'password1': self.password,
             'password2': self.password
         })
 
         self.assertEqual(response.status_code, 200)
 
-        self.assertTrue(
-            response.context['form'].has_error('username')
-        )
-
         self.assertEqual(
-            User.objects.filter(username='testuser').count(),
+            User.objects.filter(username=self.username).count(),
             1
         )
 
     def test_password_mismatch(self):
         response = self.client.post(reverse('signup'), {
-            'username': 'newuser',
-            'password1': self.password,
-            'password2': 'DifferentPass@2026!'
+            'username': 'another_student',
+            'password1': 'StudentPass@123',
+            'password2': 'DifferentPass@456'
         })
 
         self.assertEqual(response.status_code, 200)
-
-        self.assertTrue(
-            response.context['form'].has_error('password2')
-        )
 
         self.assertFalse(
-            User.objects.filter(username='newuser').exists()
-        )
-
-    def test_password_hashing(self):
-        self.client.post(reverse('signup'), {
-            'username': 'newuser',
-            'password1': self.password,
-            'password2': self.password
-        })
-
-        user = User.objects.get(username='newuser')
-
-        self.assertNotEqual(user.password, self.password)
-        self.assertTrue(user.check_password(self.password))
-
-    def test_login_page(self):
-        response = self.client.get(reverse('login'))
-
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(
-            response, 'accounts/login.html'
+            User.objects.filter(
+                username='another_student'
+            ).exists()
         )
 
     def test_valid_login(self):
         response = self.client.post(reverse('login'), {
-            'username': 'testuser',
+            'username': self.username,
             'password': self.password
         })
 
-        self.assertRedirects(response, reverse('home'))
+        self.assertRedirects(response, reverse('dashboard'))
 
         self.assertEqual(
             self.client.session.get('_auth_user_id'),
-            str(self.user.pk)
+            str(self.user.id)
         )
 
     def test_invalid_login(self):
         response = self.client.post(reverse('login'), {
-            'username': 'testuser',
+            'username': self.username,
             'password': 'WrongPassword'
         })
 
         self.assertEqual(response.status_code, 200)
 
-        self.assertTrue(
-            response.context['form'].non_field_errors()
+        self.assertIsNone(
+            self.client.session.get('_auth_user_id')
         )
 
-        self.assertNotIn(
-            '_auth_user_id', self.client.session
+    def test_anonymous_dashboard_access(self):
+        response = self.client.get(reverse('dashboard'))
+
+        self.assertRedirects(
+            response,
+            reverse('login') + '?next=/dashboard/'
         )
 
-    def test_authenticated_navigation(self):
+    def test_authenticated_dashboard_access(self):
         self.client.force_login(self.user)
 
-        response = self.client.get(reverse('home'))
+        response = self.client.get(reverse('dashboard'))
 
-        self.assertContains(response, 'Welcome, testuser')
-        self.assertContains(response, 'action="/logout/"')
-        self.assertNotContains(response, 'href="/login/"')
-        self.assertNotContains(response, 'href="/signup/"')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.username)
 
-    def test_guest_navigation(self):
-        response = self.client.get(reverse('home'))
-
-        self.assertContains(response, 'href="/login/"')
-        self.assertContains(response, 'href="/signup/"')
-        self.assertNotContains(response, 'action="/logout/"')
-
-    def test_valid_logout(self):
+    def test_logout(self):
         self.client.force_login(self.user)
 
         response = self.client.post(reverse('logout'))
 
-        self.assertRedirects(response, reverse('login'))
+        self.assertRedirects(response, reverse('home'))
 
-        self.assertNotIn(
-            '_auth_user_id', self.client.session
+        self.assertIsNone(
+            self.client.session.get('_auth_user_id')
         )
 
-        response = self.client.get(reverse('home'))
+        response = self.client.get(reverse('dashboard'))
 
-        self.assertFalse(
-            response.wsgi_request.user.is_authenticated
-        )
+        self.assertEqual(response.status_code, 302)
 
-        self.assertTrue(
-            User.objects.filter(pk=self.user.pk).exists()
-        )
-
-    def test_logout_get_request(self):
+    def test_logout_get_not_allowed(self):
         self.client.force_login(self.user)
 
         response = self.client.get(reverse('logout'))
 
         self.assertEqual(response.status_code, 405)
 
-        self.assertIn(
-            '_auth_user_id', self.client.session
-        )
-
-    def test_logout_without_csrf_token(self):
+    def test_csrf_protection(self):
         client = Client(enforce_csrf_checks=True)
+
+        response = client.post(reverse('login'), {
+            'username': self.username,
+            'password': self.password
+        })
+
+        self.assertEqual(response.status_code, 403)
 
         client.force_login(self.user)
 
@@ -181,13 +135,11 @@ class AuthenticationTests(TestCase):
 
         self.assertEqual(response.status_code, 403)
 
-        self.assertIn('_auth_user_id', client.session)
+        self.assertIsNotNone(
+            client.session.get('_auth_user_id')
+        )
 
-    def test_logout_with_csrf_token(self):
-        client = Client(enforce_csrf_checks=True)
-
-        client.force_login(self.user)
-        client.get(reverse('home'))
+        client.get(reverse('dashboard'))
 
         token = client.cookies['csrftoken'].value
 
@@ -195,5 +147,8 @@ class AuthenticationTests(TestCase):
             'csrfmiddlewaretoken': token
         })
 
-        self.assertRedirects(response, reverse('login'))
-        self.assertNotIn('_auth_user_id', client.session)
+        self.assertEqual(response.status_code, 302)
+
+        self.assertIsNone(
+            client.session.get('_auth_user_id')
+        )

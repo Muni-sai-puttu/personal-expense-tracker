@@ -4,6 +4,7 @@ from django.conf import settings
 
 
 class ExpenseCategory(models.TextChoices):
+
     FOOD = 'Food', 'Food'
     TRAVEL = 'Travel', 'Travel'
     SHOPPING = 'Shopping', 'Shopping'

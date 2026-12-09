@@ -1,71 +1,55 @@
-{% load static %}
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
+{% block title %}Login | Personal Expense Tracker{% endblock %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block public_content %}
 
-  <title>Login | Personal Expense Tracker</title>
+<section class="card form-card auth-card">
 
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
+  <h1>Welcome back</h1>
 
-<body>
+  <p class="muted">Login to manage your expenses.</p>
 
-  <header>
-    <h1>Personal Expense Tracker</h1>
-    <p>Track your expenses. Manage your budget. Spend wisely.</p>
-  </header>
+  <form method="POST" action="{% url 'login' %}">
 
-  <main>
-    <section>
-      <h2>Login</h2>
+    {% csrf_token %}
 
-      <form method="POST">
-        {% csrf_token %}
+    {{ form.as_p }}
 
-        {{ form.non_field_errors }}
+    {% if next %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
 
-        <div>
-          <label for="{{ form.username.id_for_label }}">
-            Username
-          </label>
+    <button class="button" type="submit">
+      Login
+    </button>
 
-          {{ form.username }}
-          {{ form.username.errors }}
-        </div>
+  </form>
 
-        <div>
-          <label for="{{ form.password.id_for_label }}">
-            Password
-          </label>
+  <p class="auth-footer">
+    Don't have an account?
+    <a class="text-link" href="{% url 'signup' %}">
+      Create Account
+    </a>
+  </p>
 
-          {{ form.password }}
-          {{ form.password.errors }}
-        </div>
+  <p class="auth-footer">
+    <a class="text-link" href="{% url 'home' %}">
+      Back to Home
+    </a>
+  </p>
 
-        <button type="submit">Login</button>
-      </form>
+</section>
 
-      <p>
-        Don't have an account?
-        <a href="{% url 'signup' %}">Sign Up</a>
-      </p>
+{% endblock %}
 
-      <p>
-        <a href="{% url 'home' %}">Back to Home</a>
-      </p>
-    </section>
-  </main>
+{% block content %}
 
-  <footer>
-    <p>Personal Expense Tracker</p>
-  </footer>
+<section class="card">
+  <h1>You are already logged in</h1>
+  <a class="button" href="{% url 'dashboard' %}">
+    Go to Dashboard
+  </a>
+</section>
 
-  <script src="{% static 'js/main.js' %}"></script>
-
-</body>
-
-</html>
+{% endblock %}

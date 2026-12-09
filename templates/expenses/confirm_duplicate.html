@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Duplicate Expense | Personal Expense Tracker{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Possible duplicate expense</h1>
+    <p class="muted">Check whether you have already recorded this transaction.</p>
+  </div>
+</div>
+
+<div class="notice warning">
+  <strong>A similar expense already exists.</strong>
+  <p>Compare both transactions before saving.</p>
+</div>
+
+<div class="grid-two">
+
+  <section class="card">
+
+    <h2>Existing expense</h2>
+
+    <h3>{{ duplicate.title }}</h3>
+
+    <div class="stat-value">
+      ₹{{ duplicate.amount|floatformat:2 }}
+    </div>
+
+    <p>{{ duplicate.category }}</p>
+    <p>{{ duplicate.expense_date|date:"d M Y" }}</p>
+    <p class="muted">{{ duplicate.description|default:"No description" }}</p>
+
+  </section>
+
+  <section class="card">
+
+    <h2>Submitted expense</h2>
+
+    <h3>{{ expense.title }}</h3>
+
+    <div class="stat-value">
+      ₹{{ expense.amount|floatformat:2 }}
+    </div>
+
+    <p>{{ expense.category }}</p>
+    <p>{{ expense.expense_date|date:"d M Y" }}</p>
+    <p class="muted">{{ expense.description|default:"No description" }}</p>
+
+  </section>
+
+</div>
+
+<section class="card form-card">
+
+  <form method="POST">
+
+    {% csrf_token %}
+
+    {% for field in form %}
+    {{ field.as_hidden }}
+    {% endfor %}
+
+    <div class="button-row">
+
+      <button class="button" type="submit" name="confirm_duplicate" value="yes">
+        Save Anyway
+      </button>
+
+      <a class="button secondary" href="{% url 'expense_list' %}">
+        Cancel
+      </a>
+
+    </div>
+
+  </form>
+
+</section>
+
+{% endblock %}

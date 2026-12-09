@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Expense | Personal Expense Tracker{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <h1>Delete Expense</h1>
+    <p class="muted">Review the transaction before deleting it.</p>
+  </div>
+</div>
+
+<section class="card form-card">
+
+  <div class="notice danger">
+    <strong>Are you sure you want to delete this expense?</strong>
+    <p>This action cannot be undone.</p>
+  </div>
+
+  <div class="category-item">
+    {% include 'includes/category_icon.html' with category=expense.category %}
+    <h2>{{ expense.title }}</h2>
+  </div>
+
+  <div class="stat-value">₹{{ expense.amount|floatformat:2 }}</div>
+
+  <p class="muted">
+    {{ expense.category }} · {{ expense.expense_date|date:"d M Y" }}
+  </p>
+
+  <form method="POST">
+
+    {% csrf_token %}
+
+    <div class="button-row">
+
+      <button class="button danger-button" type="submit">
+        Yes, Delete
+      </button>
+
+      <a class="button secondary"
+        href="{% url 'expense_list' %}?month={{ expense.expense_date.month }}&year={{ expense.expense_date.year }}">
+        Cancel
+      </a>
+
+    </div>
+
+  </form>
+
+</section>
+
+{% endblock %}

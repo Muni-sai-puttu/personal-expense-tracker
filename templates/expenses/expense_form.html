@@ -1,192 +1,38 @@
-{% load static %}
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
+{% block title %}{{ page_title }} | Personal Expense Tracker{% endblock %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block content %}
 
-  <title>
-    {% if form.instance.pk %}
-    Edit Expense
-    {% else %}
-    Add Expense
-    {% endif %}
-    | Personal Expense Tracker
-  </title>
+<div class="page-heading">
+  <div>
+    <h1>{{ page_title }}</h1>
+    <p class="muted">Enter your transaction details below.</p>
+  </div>
+</div>
 
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
+<section class="card form-card">
 
-<body>
+  <form method="POST">
 
-  <header>
-    <h1>Personal Expense Tracker</h1>
-    <p>Track your expenses. Manage your budget. Spend wisely.</p>
-  </header>
+    {% csrf_token %}
 
-  <main>
-    <section>
+    {{ form.as_p }}
 
-      {% if form.instance.pk %}
-      <h2>Edit Expense</h2>
-      {% else %}
-      <h2>Add Expense</h2>
-      {% endif %}
+    <div class="button-row">
 
+      <button class="button" type="submit">
+        Save Expense
+      </button>
 
-      {% if duplicate %}
+      <a class="button secondary" href="{% url 'expense_list' %}">
+        Cancel
+      </a>
 
-      <div class="duplicate-warning">
+    </div>
 
-        <h3>Possible Duplicate Expense</h3>
+  </form>
 
-        <p>
-          An expense with the same title, amount
-          and date already exists.
-        </p>
+</section>
 
-        <div class="expense-details">
-
-          <p>
-            <strong>Title:</strong>
-            {{ duplicate.title }}
-          </p>
-
-          <p>
-            <strong>Amount:</strong>
-            ₹{{ duplicate.amount|floatformat:2 }}
-          </p>
-
-          <p>
-            <strong>Category:</strong>
-            {{ duplicate.get_category_display }}
-          </p>
-
-          <p>
-            <strong>Expense Date:</strong>
-            {{ duplicate.expense_date|date:"d M Y" }}
-          </p>
-
-          <p>
-            <strong>Description:</strong>
-            {{ duplicate.description|default:"-" }}
-          </p>
-
-        </div>
-
-        <p>
-          If this is a separate expense, you can
-          select Save Anyway.
-        </p>
-
-      </div>
-
-      {% endif %}
-
-
-      <form method="POST">
-
-        {% csrf_token %}
-
-        {{ form.non_field_errors }}
-
-        <div>
-          <label for="{{ form.title.id_for_label }}">
-            Title
-          </label>
-
-          {{ form.title }}
-          {{ form.title.errors }}
-        </div>
-
-        <div>
-          <label for="{{ form.amount.id_for_label }}">
-            Amount (₹)
-          </label>
-
-          {{ form.amount }}
-          {{ form.amount.errors }}
-        </div>
-
-        <div>
-          <label for="{{ form.category.id_for_label }}">
-            Category
-          </label>
-
-          {{ form.category }}
-          {{ form.category.errors }}
-        </div>
-
-        <div>
-          <label for="{{ form.expense_date.id_for_label }}">
-            Expense Date
-          </label>
-
-          {{ form.expense_date }}
-          {{ form.expense_date.errors }}
-        </div>
-
-        <div>
-          <label for="{{ form.description.id_for_label }}">
-            Description (optional)
-          </label>
-
-          {{ form.description }}
-          {{ form.description.errors }}
-        </div>
-
-
-        {% if duplicate %}
-
-        <button type="submit" name="confirm_duplicate" value="yes" class="duplicate-confirm-button">
-          Save Anyway
-        </button>
-
-        <p>
-          <a href="{% url 'expense_list' %}">
-            Cancel
-          </a>
-        </p>
-
-        {% elif form.instance.pk %}
-
-        <button type="submit">
-          Update Expense
-        </button>
-
-        {% else %}
-
-        <button type="submit">
-          Save Expense
-        </button>
-
-        {% endif %}
-
-      </form>
-
-      <p>
-        <a href="{% url 'expense_list' %}">
-          Back to My Expenses
-        </a>
-      </p>
-
-      <p>
-        <a href="{% url 'home' %}">
-          Back to Home
-        </a>
-      </p>
-
-    </section>
-  </main>
-
-  <footer>
-    <p>Personal Expense Tracker</p>
-  </footer>
-
-  <script src="{% static 'js/main.js' %}"></script>
-
-</body>
-
-</html>
+{% endblock %}
