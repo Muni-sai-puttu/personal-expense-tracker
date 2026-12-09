@@ -1,0 +1,86 @@
+:root {
+  --primary-color: #2563eb;
+  --background-color: #f1f5f9;
+  --surface-color: #ffffff;
+  --text-color: #1e293b;
+  --muted-color: #64748b;
+  --border-color: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  background-color: var(--primary-color);
+  color: white;
+  padding: 24px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+header p {
+  font-size: 15px;
+}
+
+main {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  flex: 1;
+}
+
+main section {
+  background-color: var(--surface-color);
+  padding: 32px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+main h2 {
+  margin-bottom: 12px;
+}
+
+main p {
+  color: var(--muted-color);
+}
+
+footer {
+  background-color: var(--surface-color);
+  color: var(--muted-color);
+  text-align: center;
+  padding: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 22px;
+  }
+
+  main {
+    padding: 20px 12px;
+  }
+
+  main section {
+    padding: 20px;
+  }
+}
