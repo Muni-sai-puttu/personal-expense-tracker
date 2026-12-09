@@ -187,3 +187,133 @@ main section a {
 main section a:hover {
   text-decoration: underline;
 }
+/* Expense list table */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.expense-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.expense-table th,
+.expense-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border: 1px solid var(--border-color);
+}
+
+.expense-table th {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.expense-table tbody tr:hover {
+  background-color: var(--background-color);
+}
+
+.expense-table td[colspan] {
+  text-align: center;
+  color: var(--muted-color);
+  padding: 24px;
+}
+/* Delete expense navigation */
+
+.expense-table .delete-link {
+  color: #b91c1c;
+  margin-left: 12px;
+}
+
+.expense-table .delete-link:hover {
+  color: #991b1b;
+  text-decoration: underline;
+}
+
+
+/* Delete expense confirmation */
+
+.expense-details {
+  background-color: var(--background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.expense-details p {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.expense-details p:last-child {
+  margin-bottom: 0;
+}
+
+.expense-details strong {
+  color: var(--text-color);
+}
+
+
+/* Permanent deletion warning */
+
+main section .delete-warning {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+
+/* Confirm Delete button */
+
+main section form .delete-button {
+  background-color: #b91c1c;
+  color: white;
+}
+
+main section form .delete-button:hover {
+  background-color: #991b1b;
+}
+
+/* Duplicate expense warning */
+
+.duplicate-warning {
+  background-color: #fffbeb;
+  border: 1px solid #f59e0b;
+  border-left: 4px solid #d97706;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.duplicate-warning h3 {
+  color: #92400e;
+  margin-bottom: 10px;
+}
+
+main section .duplicate-warning p {
+  color: #92400e;
+}
+
+.duplicate-warning .expense-details {
+  background-color: var(--surface-color);
+  border-color: #fde68a;
+  margin: 16px 0;
+}
+
+
+/* Duplicate confirmation button */
+
+main section form .duplicate-confirm-button {
+  background-color: #b45309;
+  color: white;
+}
+
+main section form .duplicate-confirm-button:hover {
+  background-color: #92400e;
+}
