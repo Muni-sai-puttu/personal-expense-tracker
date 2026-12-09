@@ -483,4 +483,4 @@ Muni Sai Puttu
 
 Computer Science and Engineering
 
-GitHub: https://github.com/psai2
+GitHub: https://github.com/Muni-sai-puttu
