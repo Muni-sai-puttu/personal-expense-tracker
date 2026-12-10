@@ -1,6 +1,9 @@
 
 # Personal Expense Tracker
 
+**Live Demo:** [Open Personal Expense Tracker](https://munisaip.pythonanywhere.com/)
+
+
 A responsive web application that helps students and individuals
 record daily expenses, manage monthly budgets, and understand
 their spending habits.
